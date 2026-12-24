@@ -32,7 +32,7 @@ var mistakes = []mistake{
 	// HTML from a visitor
 	{"HTML in Blade", "a.blade.php", `<p>{!! $post->body !!}</p>`, "security/php/laravel/unescaped-output"},
 	{"HTML in React", "a.jsx", `<div dangerouslySetInnerHTML={{ __html: post.body }} />`, "security/js/react/unescaped-html"},
-	{"HTML in Vue", "a.vue", `<div v-html="post.body"></div>`, ""},
+	{"HTML in Vue", "a.vue", `<div v-html="post.body"></div>`, "security/js/vue/unescaped-html"},
 	{"HTML with innerHTML", "a.js", "list.innerHTML = `<li>${name}</li>`;", ""},
 
 	// Secrets in the code
@@ -67,7 +67,7 @@ var mistakes = []mistake{
 	{"eval (Python)", "a.py", `result = eval(request.args['q'])`, "security/python/eval"},
 
 	// Settings and packages
-	{"debug mode on a public website", ".env.production", `APP_DEBUG=true`, ""},
+	{"debug mode on a public website", ".env.production", `APP_DEBUG=true`, "security/php/laravel/debug-mode-in-production"},
 	{"certificate not checked (Python)", "a.py", `requests.get(url, verify=False)`, ""},
 }
 
