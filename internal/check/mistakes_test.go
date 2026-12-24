@@ -67,7 +67,7 @@ var mistakes = []mistake{
 
 	// Settings and packages
 	{"debug mode on a public website", ".env.production", `APP_DEBUG=true`, ""},
-	{"certificate not checked (Python)", "a.py", `requests.get(url, verify=False)`, ""},
+	{"certificate not checked (Python)", "a.py", `requests.get(url, verify=False)`, "security/python/tls-check-off"},
 	{"package with a known hole", "package-lock.json", `"node_modules/lodash": { "version": "4.17.15" }`, ""},
 }
 
