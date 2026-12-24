@@ -17,7 +17,8 @@ end is the port. It says which one: 5432 is PostgreSQL, 3306 is MySQL, 6379 is R
 ## Fix
 1. Start the program. With Docker Compose: `docker compose up -d`
 2. Compare the address in the error with your settings, often in `.env`. If your app shows
-   `127.0.0.1` and you wrote something else, it doesn't read your settings.
+   `127.0.0.1` and you wrote another server, it doesn't read your settings. (`localhost`
+   is the same as `127.0.0.1`.)
 3. If your app runs in Docker, use the name of the service in your compose file, like
    `db`, and not `127.0.0.1`. In a container, `127.0.0.1` is the container itself.
 4. If the address is `::1`, Node.js used IPv6 for `localhost`, and the program may only
