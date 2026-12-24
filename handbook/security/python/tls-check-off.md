@@ -2,8 +2,8 @@
 title: Python doesn't check who it is talking to
 files: '*.py'
 match:
-  - '\b(get|post|put|patch|delete|head|options|request|stream|Client)\(.*\bverify=False\b'
-  - '^\s*verify=False\s*,?\s*\)?$'
+  - '\b(get|post|put|patch|delete|head|options|request|stream|Client|AsyncClient)\(.*\bverify=False\b'
+  - '^\s*verify=False\s*,?\s*\)?\s*(#.*)?$'
   - '\.verify\s*=\s*False\b'
   - 'ssl\._create_unverified_context\b'
   - '\.verify_mode\s*=\s*(ssl\.)?CERT_NONE\b'
@@ -11,6 +11,7 @@ except: '^\s*(async\s+)?def\s'
 unsafe:
   - 'requests.get(url, verify=False)'
   - '    verify=False,'
+  - 'client = httpx.AsyncClient(verify=False)'
   - 'session.verify = False'
   - 'context = ssl._create_unverified_context()'
   - 'context.verify_mode = ssl.CERT_NONE'
