@@ -7,12 +7,13 @@
 Oopsdex is a handbook of problems written by developers, for every stack:
 Laravel, Django, Node, Docker, Go, Rust… Point it at a log or paste an error, and
 get the cause and the fix. Point it at your project, and it shows possible
-security problems in the code and the outside addresses that it talks to.
+security problems in the code, known ones in the packages it installs, and the
+outside addresses that it talks to.
 
-> 🚧 **Early stage.** `oopsdex explain`, `check`, `watch` and `dashboard` work, and the
+> 🚧 **Early stage.** `oopsdex explain`, `check`, `packages`, `watch` and `dashboard` work, and the
 > handbook is small but growing. [Add an error you have solved](CONTRIBUTING.md#adding-an-error).
 
-**[Paste your error on our website](https://ultradevx.github.io/oopsdex/)**, without installing anything.
+**[Paste your error](https://ultradevx.github.io/oopsdex/)** or **[check your project](https://ultradevx.github.io/oopsdex/check/)** on our website, without installing anything. Your code stays on your device.
 **[Join us on Discord](https://discord.gg/KgAMnmDbje)** to ask questions, share an error or build with us.
 
 ## Install
@@ -55,6 +56,8 @@ oopsdex explain "circular import"            # or search with a few words
 oopsdex check                                # possible security problems in this folder
 oopsdex check path/to/project                # or in another one
 
+oopsdex packages                             # known security problems in installed packages (needs internet)
+
 oopsdex watch                                # the outside addresses in this folder's code
 oopsdex watch -- npm run dev                 # start your app and see which ones it contacts
 
@@ -78,9 +81,9 @@ shell, and open a new terminal. Then `oopsdex show missing-a` + Tab gives `missi
 | fish | `~/.config/fish/config.fish` | `oopsdex completion fish \| source` |
 | PowerShell | the file that `$PROFILE` shows | `oopsdex completion powershell \| Out-String \| Invoke-Expression` |
 
-For scripts and CI, add `--json` to `explain`, `check` or `watch`. `explain` exits with 0 if
+For scripts and CI, add `--json` to `explain`, `check`, `packages` or `watch`. `explain` exits with 0 if
 it knows the error and 1 if not, also if it only found a similar one. `check` exits with 0 if it found nothing and 1 if
-it found possible problems. `watch` exits with 1 if there is an address that you should
+it found possible problems, and `packages` does the same. `watch` exits with 1 if there is an address that you should
 look at. 2 always means that something went wrong.
 
 ## The problem
@@ -154,6 +157,11 @@ Looked for passwords and keys in 9 other files too.
 There are checks for Laravel/PHP, Node.js/React, Django/Python, Go and Rust, for problems
 like SQL injection, unescaped HTML and system commands built from input.
 
+**[Do the same in your browser](https://ultradevx.github.io/oopsdex/check/)**, without installing
+anything. Open a folder, a ZIP or a file like `package-lock.json`. Your code stays on your device:
+
+![The page shows an AWS key in the code, with the key hidden, the risk and the fix](docs/check.png)
+
 **Passwords and keys** are found in every language and in settings files: keys of AWS, Stripe,
 GitHub and AI services, private keys, and passwords in the code. Oopsdex never shows them,
 only the place:
@@ -171,6 +179,50 @@ tells you. It only reads the files as they are now, not the old commits.
 comes from, so some results are fine, and it misses problems that it has no pattern
 for. "Nothing found" doesn't mean that an app is secure. If a result is fine, add a
 comment to the line: `oopsdex:ignore` and the reason.
+
+## Packages with known problems
+
+Most of the code in your app isn't yours: it comes from packages. When somebody finds a
+security problem in one, it goes on a public list. This shows which of yours are on it:
+
+```
+$ oopsdex packages
+
+Found 1 list of packages: package-lock.json
+Lists in folders for tests are left out.
+Asking OSV.dev about 412 packages. It gets the names and versions, and nothing else.
+
+⚠️  lodash 4.17.15: 5 known security problems
+   package-lock.json
+
+     high      Command Injection in lodash
+               https://osv.dev/vulnerability/GHSA-35jh-r3h4-6jhm
+     …
+
+   Fix:
+     Update to 4.18.1 or newer:
+     npm update lodash
+```
+
+One command for all of these, also if your project has several:
+
+| Language | Lists it reads |
+| --- | --- |
+| JavaScript | `package-lock.json`, `yarn.lock`, `pnpm-lock.yaml`, `bun.lock` |
+| PHP | `composer.lock` |
+| Python | `requirements.txt`, `uv.lock`, `poetry.lock` |
+| Go, Rust | `go.mod`, `Cargo.lock` |
+
+**It needs internet, and it says what it sends:** the names and versions of your packages, to
+[OSV.dev](https://osv.dev), a free public list that Google runs. For PHP, it also asks
+[Packagist](https://packagist.org), where the packages come from, because new problems are
+there days earlier. Your code, your file names and the name of your project stay on your
+computer.
+
+**Names of private packages aren't sent** if the list says that they come from another place,
+like a private registry, or if your settings say it: `.npmrc`, `.yarnrc.yml`,
+`pnpm-workspace.yaml`, `--index-url` in requirements files, and `GOPRIVATE`. With
+`--extra-index-url`, nobody can tell which packages come from there, so all names are sent.
 
 ## Who does your app talk to?
 
@@ -303,8 +355,8 @@ If you use [Claude Code](https://code.claude.com), it can use Oopsdex for you:
 
 Claude picks the right one when you ask, for example "why does this fail?". You can
 also start one yourself: `/oopsdex:security-check`. The skills include the handbook, so
-they work without installing Oopsdex. Unlike the `oopsdex` command, which works
-offline, Claude Code sends the code and logs it reads to its AI model.
+they work without installing Oopsdex. Unlike the `oopsdex` command, which reads
+your code on your computer, Claude Code sends the code and logs it reads to its AI model.
 
 ## The handbook: written by developers, for developers
 
@@ -341,6 +393,7 @@ the app before and after the fix. **[See the evidence](labs/evidence/README.md).
 - [x] `oopsdex explain`: finds and explains errors in logs, command output or pasted text
 - [x] [Errors](https://ultradevx.github.io/oopsdex/errors/) for Laravel, PHP, JavaScript, Node, npm, Python, Docker, Git and Go
 - [x] `oopsdex check`: [security checks](https://ultradevx.github.io/oopsdex/security/) for Laravel/PHP, Node.js/React, Django/Python, Go and Rust, and passwords and keys in every language
+- [x] `oopsdex packages`: known security problems in the packages that a project installs
 - [x] `oopsdex watch`: the outside addresses in your code, and the ones that your app
   contacts while it runs
 - [x] `oopsdex dashboard`: errors, security problems and the requests to your app in one
@@ -349,6 +402,7 @@ the app before and after the fix. **[See the evidence](labs/evidence/README.md).
 - [x] Four skills for Claude Code
 - [x] Downloads for Windows, macOS and Linux
 - [x] [A website](https://ultradevx.github.io/oopsdex/) with one page per error and security check
+- [x] [The same security check in the browser](https://ultradevx.github.io/oopsdex/check/), also on a phone
 
 **Later:** translations, hiding secrets when you share a log, and integrations with
 VS Code and GitHub Actions.
